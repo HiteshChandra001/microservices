@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: patient-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+server:
+  port: 4000
+logging:
+  level:
+    root: info
+
+
+billing:
+  service:
+    address: ${BILLING_SERVICE_ADDRESS:localhost}
+  service:
+    grpc:
+      port: ${BILLING_SERVICE_GRPC_PORT:9001}
