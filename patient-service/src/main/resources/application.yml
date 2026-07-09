@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:configserver:${SPRING_CONFIG_IMPORT:http://localhost:8888}
   application:
     name: patient-service
   datasource:
@@ -21,6 +23,14 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
 server:
   port: 4000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+
 logging:
   level:
     root: info
@@ -29,6 +39,5 @@ logging:
 billing:
   service:
     address: ${BILLING_SERVICE_ADDRESS:localhost}
-  service:
     grpc:
       port: ${BILLING_SERVICE_GRPC_PORT:9001}

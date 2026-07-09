@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:configserver:${SPRING_CONFIG_IMPORT:http://localhost:8888}
   application:
     name: auth-service
   datasource:
@@ -16,5 +18,13 @@ spring:
       mode: always
 server:
   port: 4005
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+
 jwt:
   secret: ENLipBFgIoQym9n5vmJlcYTzagZEAhRxIlpJsRwa1X+ybmwqL2EdSMCalzoc5J9M54nFRG+XEIjseS3zDv/8eQ==
