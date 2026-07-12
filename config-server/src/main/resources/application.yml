@@ -4,17 +4,23 @@ server:
 spring:
   application:
     name: config-server
-  profiles:
-    active: native
+
   cloud:
     config:
       server:
-        native:
-          search-locations: classpath:/config
+        git:
+          uri: https://github.com/HiteshChandra001/config-repo.git
+          default-label: main
+          clone-on-start: true
+          username: hiteshChandra001
+          password: ${GITHUB_TOKEN}
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:http://localhost:8761/eureka/}
     register-with-eureka: true
     fetch-registry: true
+
+  instance:
+    prefer-ip-address: true

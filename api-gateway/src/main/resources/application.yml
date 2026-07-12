@@ -1,52 +1,9 @@
-server:
-  port: 4004 # Gateway listens on port 4004
-
 spring:
   application:
     name: api-gateway
+
   config:
     import: optional:configserver:${SPRING_CONFIG_IMPORT:http://localhost:8888}
-  cloud:
-    gateway:
-      routes:
-        - id: auth-service-route
-          uri: ${AUTH_SERVICE_URL:http://localhost:4005}
-          predicates:
-            - Path=/auth/**
-          filters:
-            - StripPrefix=1
 
-        # Route for /api/patients/** to patient-service
-        - id: patient-service-route
-          uri: ${PATIENT_SERVICE_URL:http://localhost:4000}
-          predicates:
-            - Path=/api/patients/**
-          filters:
-            - StripPrefix=1
-            - JwtValidation
-
-        # Route for /api/docs/patients to patient-service /v3/api-docs
-        - id: api-docs-patient-route
-          uri: ${PATIENT_SERVICE_URL:http://localhost:4000}
-          predicates:
-            - Path=/api-docs/patients
-          filters:
-            - RewritePath=/api-docs/patients,/v3/api-docs
-
-        - id: api-docs-auth-route
-          uri: ${AUTH_SERVICE_URL:http://localhost:4005}
-          predicates:
-            - Path=/api-docs/auth
-          filters:
-            - RewritePath=/api-docs/auth,/v3/api-docs
-
-auth:
-  service:
-    url: ${AUTH_SERVICE_URL:http://localhost:4005}
-
-eureka:
-  client:
-    service-url:
-      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
-    register-with-eureka: true
-    fetch-registry: true
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
