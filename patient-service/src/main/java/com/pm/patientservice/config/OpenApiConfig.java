@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
 @Configuration
 @OpenAPIDefinition(
     servers = {
-        @Server(url = "/api/patients")
+        @Server(url = "/api")
     },
     info = @Info(
         title = "Patient Service API",

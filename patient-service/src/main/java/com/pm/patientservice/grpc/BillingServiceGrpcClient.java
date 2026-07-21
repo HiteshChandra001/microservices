@@ -48,10 +48,14 @@ public class BillingServiceGrpcClient {
         return response;
     }
 
-    public void billingFallback(String patientId, String name, String email, Throwable ex) {
-        throw new ResponseStatusException(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                "Billing Service is unavailable",
-                ex);
+    public BillingResponse billingFallback(String patientId,
+                    String name,
+                    String email,
+                    Throwable ex) {
+
+            throw new ResponseStatusException(
+                            HttpStatus.SERVICE_UNAVAILABLE,
+                            "Billing Service is unavailable",
+                            ex);
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.pm.authservice.dto.LoginRequestDTO;
 import com.pm.authservice.dto.LoginResponseDTO;
+import com.pm.authservice.dto.ValidationResponse;
 import com.pm.authservice.service.AuthService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,17 +53,14 @@ public class AuthController {
 
   @Operation(summary = "Validate Token")
   @GetMapping("/validate")
-  public ResponseEntity<Void> validateToken(
+  public ResponseEntity<ValidationResponse> validateToken(
       @RequestHeader("Authorization") String authHeader) {
 
-    // Authorization: Bearer <token>
     if(authHeader == null || !authHeader.startsWith("Bearer ")) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-
-    return authService.validateToken(authHeader.substring(7))
-        ? ResponseEntity.ok().build()
-        : ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    
+    return ResponseEntity.ok(authService.validateToken(authHeader.substring(7)));
   }
 
   @Operation(summary = "health check")

@@ -5,8 +5,12 @@ import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import com.pm.apigateway.dto.ValidationResponse;
 
 @Component
 public class JwtValidationGatewayFilterFactory extends
@@ -22,10 +26,9 @@ public class JwtValidationGatewayFilterFactory extends
   @Override
   public GatewayFilter apply(Object config) {
     return (exchange, chain) -> {
-      String token =
-          exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+      String token = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
 
-      if(token == null || !token.startsWith("Bearer ")) {
+      if (token == null || !token.startsWith("Bearer ")) {
         exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         return exchange.getResponse().setComplete();
       }
@@ -34,8 +37,19 @@ public class JwtValidationGatewayFilterFactory extends
           .uri("/validate")
           .header(HttpHeaders.AUTHORIZATION, token)
           .retrieve()
-          .toBodilessEntity()
-          .then(chain.filter(exchange));
+          .bodyToMono(ValidationResponse.class)
+          .flatMap(response -> {
+            ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                .header("X-Username", response.username())
+                .header("X-Role", response.role())
+                .build();
+
+            return chain.filter(exchange.mutate().request(mutatedRequest).build());
+          })
+          .onErrorResume(WebClientResponseException.Unauthorized.class, e -> {
+            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+            return exchange.getResponse().setComplete();
+          });
     };
   }
 }
