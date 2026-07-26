@@ -24,6 +24,8 @@ import com.pm.patientservice.repository.PatientRepository;
 @Service
 public class PatientService {
 
+  private static final String PATIENT_NOT_FOUND_MSG = "Patient not found with ID: ";
+
   private final PatientRepository patientRepository;
   private final BillingServiceGrpcClient billingServiceGrpcClient;
   private final KafkaProducer kafkaProducer;
@@ -46,7 +48,7 @@ public class PatientService {
   @Cacheable(value = "patient", key = "#id")
   public PatientResponseDTO getPatientById(UUID id) {
     Patient patient = patientRepository.findById(id).orElseThrow(
-        () -> new PatientNotFoundException("Patient not found with ID: " + id));
+      () -> new PatientNotFoundException(PATIENT_NOT_FOUND_MSG + id));
     return PatientMapper.toDTO(patient);
   }
 
@@ -79,7 +81,7 @@ public class PatientService {
       PatientRequestDTO patientRequestDTO) {
 
     Patient patient = patientRepository.findById(id).orElseThrow(
-        () -> new PatientNotFoundException("Patient not found with ID: " + id));
+      () -> new PatientNotFoundException(PATIENT_NOT_FOUND_MSG + id));
 
     if (patientRepository.existsByEmailAndIdNot(patientRequestDTO.getEmail(),
         id)) {
@@ -102,9 +104,9 @@ public class PatientService {
       @CacheEvict(value = "patients", allEntries = true)
   })
   public void deletePatient(UUID id) {
-    Patient patient = patientRepository.findById(id)
-        .orElseThrow(() -> new PatientNotFoundException(
-            "Patient not found with ID: " + id));
+    patientRepository.findById(id)
+      .orElseThrow(() -> new PatientNotFoundException(
+        PATIENT_NOT_FOUND_MSG + id));
     patientRepository.deleteById(id);
   }
 }
